@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#060913" />
+  <title>Les petites pensées de l'Avent 2026</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg-top: #050811;
+      --bg-mid: #0c1428;
+      --bg-bot: #181b3a;
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.25);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --card-closed: rgba(255, 255, 255, 0.06);
+      --card-available: rgba(251, 191, 36, 0.14);
+      --card-opened: rgba(30, 41, 59, 0.72);
+      --border-soft: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 24px 16px 40px;
+      position: relative;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* Fond étoilé */
+    .sky-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      background: #ffffff;
+      border-radius: 50%;
+      animation: twinkle var(--dur, 3s) ease-in-out infinite alternate;
+      opacity: 0.25;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.15; transform: scale(0.85); }
+      100% { opacity: 0.9; transform: scale(1.25); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Grille 1 à 24 */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 11px;
+      margin-bottom: 14px;
+    }
+
+    .door {
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      border: 1px solid var(--border-soft);
+      background: var(--card-closed);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .door:active {
+      transform: scale(0.94);
+    }
+
+    /* Case verrouillée (jour futur) */
+    .door.locked {
+      opacity: 0.52;
+    }
+
+    .door.locked .door-num {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .door-lock {
+      font-size: 0.72rem;
+      margin-top: 3px;
+      opacity: 0.75;
+    }
+
+    /* Case disponible mais pas encore ouverte */
+    .door.available {
+      background: var(--card-available);
+      border-color: rgba(251, 191, 36, 0.55);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.2);
+      animation: pulseGold 2.6s infinite ease-in-out;
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 12px rgba(251, 191, 36, 0.15); }
+      50% { box-shadow: 0 0 22px rgba(251, 191, 36, 0.38); }
+    }
+
+    .door.available .door-num {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .door-sparkle {
+      font-size: 0.72rem;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    /* Case déjà ouverte */
+    .door.opened {
+      background: var(--card-opened);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .door.opened .door-num {
+      position: absolute;
+      top: 6px;
+      left: 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gold);
+      opacity: 0.9;
+    }
+
+    .door-mini-svg {
+      width: 34px;
+      height: 34px;
+      margin-top: 6px;
+    }
+
+    /* Case spéciale 25 Décembre */
+    .door-finale {
+      width: 100%;
+      border-radius: 22px;
+      padding: 18px 20px;
+      border: 1px solid var(--border-soft);
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.75) 0%, rgba(49, 46, 129, 0.65) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .door-finale:active {
+      transform: scale(0.98);
+    }
+
+    .door-finale.locked {
+      opacity: 0.58;
+    }
+
+    .door-finale.available {
+      border-color: rgba(251, 191, 36, 0.75);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22) 0%, rgba(190, 24, 93, 0.24) 100%);
+      animation: pulseGold 2.4s infinite ease-in-out;
+    }
+
+    .door-finale.opened {
+      border-color: rgba(251, 191, 36, 0.5);
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(76, 29, 149, 0.55) 100%);
+    }
+
+    .finale-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+    }
+
+    .finale-tag {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .finale-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .finale-right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
+    }
+
+    /* Animation secousse si case verrouillée */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: shake 0.28s ease-in-out;
+    }
+
+    /* Modale d'ouverture de pensée */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 16, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .thought-card {
+      width: 100%;
+      max-width: 430px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: linear-gradient(160deg, #131c36 0%, #1e1b4b 100%);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 28px;
+      padding: 28px 22px 24px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .thought-illustration {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+    }
+
+    .thought-day {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .thought-text {
+      font-size: 1.24rem;
+      line-height: 1.55;
+      font-weight: 500;
+      color: #ffffff;
+      white-space: pre-line;
+      margin-bottom: 20px;
+    }
+
+    .finale-photo-wrap {
+      margin: 14px 0 20px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    .finale-photo-wrap img {
+      width: 100%;
+      max-height: 320px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-fallback {
+      padding: 26px 16px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .btn-close-card {
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 11px 24px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Notification discrète */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      z-index: 40;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sky-bg" id="skyBg"></div>
+
+  <div class="container">
+    <header>
+      <div class="header-badge">Décembre 2026</div>
+      <h1>Les petites pensées de l'Avent 2026</h1>
+      <p class="subtitle" id="statusSubtitle">Une petite attention chaque jour jusqu'à Noël ✨</p>
+    </header>
+
+    <main>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <div id="finaleContainer"></div>
+    </main>
+  </div>
+
+  <!-- Modale Pensée du Jour -->
+  <div class="modal-backdrop" id="thoughtModal">
+    <div class="thought-card">
+      <button type="button" class="close-modal" id="closeModalBtn" aria-label="Fermer">✕</button>
+      <div class="thought-illustration" id="modalSvg"></div>
+      <div class="thought-day" id="modalDayTitle">1er Décembre</div>
+      <div class="thought-text" id="modalMessage"></div>
+      <div class="finale-photo-wrap" id="finalePhotoWrap" style="display: none;">
+        <img
+          src="photo25.jpg"
+          alt="26 années ensemble"
+          onerror="this.style.display='none'; document.getElementById('photoFallback').style.display='block';"
+        />
+        <div class="photo-fallback" id="photoFallback" style="display: none;">
+          📸 Photo souvenir du 25 décembre
+        </div>
+      </div>
+      <button type="button" class="btn-close-card" id="okModalBtn">Refermer la case</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ORDER_KEY = "avent_2026_order_v1";
+    const OPENED_KEY = "avent_2026_opened_v1";
+
+    // Illustrations SVG sur mesure
+    const SVGS = {
+      popper: `<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M14 50 L26 22 L42 38 Z" fill="#f59e0b"/><path d="M18 41 L23 29 L35 41 Z" fill="#ef4444"/><circle cx="44" cy="16" r="3.5" fill="#fbbf24"/><circle cx="52" cy="26" r="3" fill="#38bdf8"/><circle cx="34" cy="12" r="2.8" fill="#f43f5e"/><path d="M40 24 Q47 18 53 20" stroke="#fbbf24" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+      sparkle_queen: `<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M14 44 L18 22 L32 32 L46 22 L50 44 Z" fill="#fbbf24"/><rect x="14" y="44" width="36" height="5" rx="2.5" fill="#f59e0b"/><circle cx="18" cy="19" r="3" fill="#fde047"/><circle cx="32" cy="15" r="3.5" fill="#f43f5e"/><circle cx="46" cy="19" r="3" fill="#fde047"/><path d="M52 10 L54 14 L58 16 L54 18 L52 22 L50 18 L46 16 L50 14 Z" fill="#ffffff"/></svg>`,
+      wink_heart: `<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="34" r="21" fill="#fbbf24"/><path d="M21 29 Q24 25 27 29" stroke="#1e293b" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="40" cy="29" r="2.4" fill="#1e293b"/><path d="M23 39 Q32 47 41 39" stroke="#1e293b" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M48 16 C48 16 53 22 53 25 A5 5 0 0 1 43 25 C43 22 48 16 48 16 Z" fill="#38bdf8"/></svg>`,
+      ruby_heart: `<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="32" r="26" fill="rgba(244,63,94,0.16)"/><path d="M32 50 C32 50 12 37 12 23 A10.5 10.5 0 0 1 32 19 A10.5 10.5 0 0 1 52 23 C52 37 32 50 32 50 Z" fill="#f43f5e"/><path d="M20 20 A6 6 0 0 1 26 17" stroke="#fda4af" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>`,
+      illuminated_room: `<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="28" r="14" fill="#fde047"/><path d="M25 40 H39 L37 47 H27 Z" fill="#94a3b8"/><rect x="28" y="48" width="8" height="4" rx="2" fill="#64748b"/><line x1="32" y1="6" x2="32" y2="11" stroke="#fde047" stroke-width="3" stroke-linecap="round"/><line x1="12" y1="28" x2="16" y2="28" stroke="#fde047" stroke-width="3" stroke-linecap="round"/><line x1="48" y1="28" x2="52" y2="28" stroke="#fde047" stroke-width="3" stroke-linecap="round"/><line x1="17" y1="14" x2="20" y2="17" stroke="#fde047" stroke-width="3" stroke-linecap="round"/><line x1="47" y1="14" x2="44" y2="17" stroke="#fde047" stroke-width="3" stroke-linecap="round"/></svg>`,
+      melon: `<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M10 30 A22 22 0 0 0 54 30 Z" fill="#16a34a"/><path d="M14 30 A18 18 0 0 0 50 30 Z" fill="#fef08a"/><path d="M17 30 A15 15 0 0 0 47 30 Z" fill="#fb923c"/><circle cx="27" cy="35" r="1.4" fill="#7c2d12"/><circle cx="32" cy="38" r="1.4" fill="#7c2d12"/><circle cx="37" cy="35" r="1.4" fill="#7c2d12"/><path d="M46 16 L48 20 L52 22 L48 24 L46 28 L44 24 L40 22 L44 20 Z" fill="#fde047"/></svg>`,
+      vacances: `<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="44" cy="18" r="8" fill="#fbbf24"/><path d="M26 48 Q28 32 24 22" stroke="#92400e" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M24 22 Q12 18 10 26" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M24 22 Q16 12 26 11" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M24 22 Q35 13 38 22" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M10 50 Q21 45 32 50 T54 50" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>`,
+      hug_hearts: `<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M25 46 C25 46 10 36 10 25 A8 8 0 0 1 25 22 A8 8 0 0 1 40 25 C40 36 25 46 25 46 Z" fill="#fb7185"/><path d="M39 48 C39 48 24 38 24 27 A8 8 0 0 1 39 24 A8 8 0 0 1 54 27 C54 38 39 48 39 48 Z" fill="#f43f5e" opacity="0.9"/></svg>`,
+      moon_sleep: `<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M38 12 A20 20 0 1 0 52 42 A16 16 0 1 1 38 12 Z" fill="#fde047"/><path d="M44 26 C44 26 38 22 38 18 A3.5 3.5 0 0 1 44 16.5 A3.5 3.5 0 0 1 50 18 C50 22 44 26 44 26 Z" fill="#f43f5e"/></svg>`,
+      laugh_tears: `<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="32" cy="32" r="21" fill="#fbbf24"/><path d="M20 27 L26 24 L20 22" stroke="#1e293b" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 27 L38 24 L44 22" stroke="#1e293b" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 35 Q32 48 43 35 Z" fill="#ffffff"/><path d="M14 31 C14 31 9 36 11 39 A3.5 3.5 0 0 0 16 37 C17 34 14 31 14 31 Z" fill="#38bdf8"/><path d="M50 31 C50 31 55 36 53 39 A3.5
